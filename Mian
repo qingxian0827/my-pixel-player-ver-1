@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Retro Spin - Frutiger Metro Player</title>
+    <style>
+        :root {
+            --bg-color: #0078d7;
+            --accent-pink: #ff007f;
+            --accent-yellow: #fff200;
+            --glass: rgba(255, 255, 255, 0.2);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: var(--bg-color);
+            background-image: 
+                linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 40px 40px;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            color: white;
+        }
+
+        /* Frutiger Metro 背景装饰 */
+        .decoration {
+            position: absolute;
+            z-index: -1;
+            filter: blur(2px);
+        }
+        .circle { width: 300px; height: 300px; border: 20px solid var(--accent-yellow); border-radius: 50%; top: -100px; right: -50px; opacity: 0.5; }
+        .stripe { width: 100%; height: 60px; background: var(--accent-pink); top: 70%; transform: skewY(-5deg); }
+
+        .player-container {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border: 4px solid white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 20px 20px 0px rgba(0,0,0,0.2);
+            text-align: center;
+            width: 450px;
+        }
+
+        /* CD 旋转区域 */
+        .cd-wrapper {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 0 auto 30px;
+        }
+
+        .cd-case {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: #111;
+            border: 5px solid white;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+            animation: spin 3s linear infinite;
+            animation-play-state: paused;
+        }
+
+        .cd-case.playing { animation-play-state: running; }
+
+        .cd-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.8;
+        }
+
+        /* CD 中间的孔 */
+        .cd-center {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: var(--bg-color);
+            border: 5px solid white;
+            border-radius: 50%;
+            z-index: 10;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* 控制区 */
+        input[type="text"], input[type="file"] {
+            width: 80%;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 10px;
+            border: none;
+            outline: none;
+        }
+
+        button {
+            background: var(--accent-yellow);
+            border: none;
+            padding: 10px 25px;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #333;
+        }
+
+        button:hover { transform: scale(1.1); background: white; }
+
+        #youtube-player { display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="decoration circle"></div>
+    <div class="decoration stripe"></div>
+
+    <div class="player-container">
+        <h2 style="margin-top: 0; letter-spacing: 2px;">CD PLAYER V.01</h2>
+        
+        <div class="cd-wrapper">
+            <div class="cd-case" id="cd">
+                <img id="cd-img" src="https://via.placeholder.com/300" class="cd-image" alt="CD Cover">
+                <div class="cd-center"></div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <input type="text" id="yt-url" placeholder="粘贴 YouTube 视频 ID (如: dQw4w9WgXcQ)">
+            <br>
+            <label>上传 CD 封面: </label>
+            <input type="file" id="image-input" accept="image/*">
+            <br><br>
+            <button onclick="loadMusic()">PLAY SYSTEM</button>
+        </div>
+    </div>
+
+    <div id="youtube-player"></div>
+
+    <script>
+        let player;
+        const cd = document.getElementById('cd');
+        const cdImg = document.getElementById('cd-img');
+        const imgInput = document.getElementById('image-input');
+
+        // 加载图片
+        imgInput.onchange = function(e) {
+            const reader = new FileReader();
+            reader.onload = function() {
+                cdImg.src = reader.result;
+            }
+            reader.readAsDataURL(e.target.files[0]);
+        };
+
+        // YouTube API 加载
+        var tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        var firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('youtube-player', {
+                height: '0',
+                width: '0',
+                events: {
+                    'onStateChange': onPlayerStateChange
+                }
+            });
+        }
+
+        function loadMusic() {
+            const vidId = document.getElementById('yt-url').value || 'dQw4w9WgXcQ';
+            player.loadVideoById(vidId);
+            player.playVideo();
+        }
+
+        function onPlayerStateChange(event) {
+            if (event.data == YT.PlayerState.PLAYING) {
+                cd.classList.add('playing');
+            } else {
+                cd.classList.remove('playing');
+            }
+        }
+    </script>
+</body>
+</html>
